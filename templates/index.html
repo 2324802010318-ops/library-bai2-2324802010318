@@ -1,32 +1,90 @@
-﻿{% extends "base.html" %}{% block content %}
-<p>Xin chao <b>{{ session.username }}</b> | <a href="{{ url_for('auth.logout') }}">Dang xuat</a></p>
-<form method="post" style="margin-bottom:15px">
-  <input name="title" placeholder="Ten dau sach..." required>
-  <input name="author" placeholder="Tac gia..." required>
-  <button type="submit">Them sach</button>
-</form>
-<table border="1" cellpadding="6" cellspacing="0" width="100%">
-  <tr><th>ID</th><th>Ten sach</th><th>Tac gia</th><th>Trang thai</th><th>Thao tac</th></tr>
-  {% for b in books %}
-  <tr>
-    <td>{{ b.id }}</td>
-    <form method="post" action="{{ url_for('books.edit', book_id=b.id) }}">
-      <td><input name="title" value="{{ b.title }}" style="width:95%"></td>
-      <td><input name="author" value="{{ b.author }}" style="width:95%"></td>
-      <td>
-        <select name="status">
-          <option value="Con trong kho" {% if b.status=='Con trong kho' %}selected{% endif %}>Con trong kho</option>
-          <option value="Dang muon" {% if b.status=='Dang muon' %}selected{% endif %}>Dang muon</option>
-        </select>
-      </td>
-      <td>
-        <button type="submit">Luu sua</button>
+{% extends "base.html" %}{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;background:#fffdf9;padding:12px 18px;border-radius:10px;border:1px solid #e6dfd3">
+  <div>Thủ thư trực quầy: <b style="color:#3e2723">{{ session.username }}</b></div>
+  <div style="display:flex;gap:12px;align-items:center">
+    <form method="post" action="{{ url_for('books.seed') }}" style="margin:0">
+      <button type="submit" class="btn-seed">+ Nạp 20 đầu sách mẫu</button>
     </form>
-    <form method="post" action="{{ url_for('books.delete', book_id=b.id) }}" style="display:inline">
-        <button type="submit" onclick="return confirm('Xoa dau sach nay?')">Xoa</button>
+    <a href="{{ url_for('auth.logout') }}" style="color:#c62828;font-weight:600;text-decoration:none;font-size:13.5px">Đăng xuất</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat-box">
+    <div class="stat-label">Tổng đầu sách biên mục</div>
+    <div class="stat-num">{{ total }} <span style="font-size:14px;font-weight:500;color:#6d5d53">cuốn</span></div>
+  </div>
+  <div class="stat-box green">
+    <div class="stat-label">Sách sẵn sàng trên kệ</div>
+    <div class="stat-num" style="color:#2e7d32">{{ available }} <span style="font-size:14px;font-weight:500;color:#6d5d53">cuốn</span></div>
+  </div>
+  <div class="stat-box amber">
+    <div class="stat-label">Độc giả đang mượn</div>
+    <div class="stat-num" style="color:#b45309">{{ borrowed }} <span style="font-size:14px;font-weight:500;color:#6d5d53">cuốn</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <h4 class="section-title">Biên mục & Nhập sách mới vào kho</h4>
+  <form method="post" style="display:grid;grid-template-columns:115px 2fr 1.4fr 1.3fr 90px auto;gap:8px">
+    <input name="code" placeholder="Mã (IT-021)" required>
+    <input name="title" placeholder="Nhan đề sách..." required>
+    <input name="author" placeholder="Tác giả..." required>
+    <input name="category" placeholder="Chuyên ngành / Thể loại..." value="Công nghệ thông tin" required>
+    <input name="pub_year" type="number" value="2025" min="1900" max="2030" required>
+    <button type="submit" class="btn-primary">+ Nhập kho</button>
+  </form>
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+    <h4 class="section-title" style="margin:0">Mục lục Sách trong Thư viện ({{ total }} đầu sách)</h4>
+    <form method="get" style="display:flex;gap:6px">
+      <input name="q" value="{{ q }}" placeholder="Tra cứu mã, nhan đề, tác giả, thể loại..." style="width:280px">
+      <button type="submit" class="btn-primary">Tra cứu</button>
+      {% if q %}<a href="{{ url_for('books.index') }}" style="padding:8px 12px;background:#e6dfd3;border-radius:7px;text-decoration:none;color:#3e2723;font-size:13px;font-weight:600">Tất cả</a>{% endif %}
     </form>
-      </td>
-  </tr>
-  {% endfor %}
-</table>
+  </div>
+
+  <div style="overflow-x:auto">
+  <table>
+    <tr>
+      <th style="width:42px">ID</th>
+      <th style="width:92px">Mã kệ</th>
+      <th>Nhan đề sách</th>
+      <th>Tác giả</th>
+      <th>Chuyên ngành</th>
+      <th style="width:76px">Năm XB</th>
+      <th style="width:142px">Tình trạng</th>
+      <th style="width:128px">Nghiệp vụ</th>
+    </tr>
+    {% for b in books %}
+    <tr>
+      <td><b>{{ b.id }}</b></td>
+      <form method="post" action="{{ url_for('books.edit', book_id=b.id) }}">
+        <td><input name="code" value="{{ b.code }}" style="width:100%;font-weight:600;color:#5d4037"></td>
+        <td><input name="title" value="{{ b.title }}" style="width:100%;font-weight:500"></td>
+        <td><input name="author" value="{{ b.author }}" style="width:100%"></td>
+        <td><input name="category" value="{{ b.category }}" style="width:100%"></td>
+        <td><input name="pub_year" type="number" value="{{ b.pub_year }}" style="width:100%"></td>
+        <td>
+          <select name="status" style="width:100%;font-weight:600;color:{% if b.status=='Còn trong kho' %}#2e7d32{% else %}#b45309{% endif %}">
+            <option value="Còn trong kho" {% if b.status=='Còn trong kho' %}selected{% endif %}>Còn trong kho</option>
+            <option value="Đang mượn" {% if b.status=='Đang mượn' %}selected{% endif %}>Đang mượn</option>
+          </select>
+        </td>
+        <td>
+          <button type="submit" class="btn-save">Lưu</button>
+      </form>
+      <form method="post" action="{{ url_for('books.delete', book_id=b.id) }}" style="display:inline">
+          <button type="submit" class="btn-del" onclick="return confirm('Xác nhận thanh lý / xóa sách: {{ b.title }}?')">Xóa</button>
+      </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" style="text-align:center;color:#6d5d53;padding:28px">Kệ sách đang trống. Bấm nút <b>"+ Nạp 20 đầu sách mẫu"</b> ở góc trên bên phải để nhập nhanh dữ liệu!</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
 {% endblock %}

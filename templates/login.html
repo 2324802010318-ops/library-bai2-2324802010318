@@ -1,9 +1,12 @@
-﻿{% extends "base.html" %}{% block content %}
-<h4>Dang nhap</h4>
-<form method="post">
-  <p><input name="username" placeholder="Ten dang nhap" required></p>
-  <p><input name="password" type="password" placeholder="Mat khau" required></p>
-  <button type="submit">Dang nhap</button>
-</form>
-<p><a href="{{ url_for('auth.register') }}">Chua co tai khoan? Dang ky</a></p>
+{% extends "base.html" %}{% block content %}
+<div class="card auth-box">
+  <h3 style="margin-top:0;color:#3e2723">Đăng nhập Quầy Thủ thư</h3>
+  <p style="color:#6d5d53;font-size:13.5px;margin-top:-6px">Vui lòng nhập tài khoản quản trị thư viện</p>
+  <form method="post">
+    <p><input name="username" placeholder="Tên đăng nhập thủ thư" style="width:100%" required></p>
+    <p><input name="password" type="password" placeholder="Mật khẩu" style="width:100%" required></p>
+    <button type="submit" class="btn-primary" style="width:100%">Vào hệ thống thư viện</button>
+  </form>
+  <p style="margin-bottom:0;font-size:13.5px;text-align:center">Chưa có thẻ thủ thư? <a href="{{ url_for('auth.register') }}" style="color:#5d4037;font-weight:600">Đăng ký tài khoản</a></p>
+</div>
 {% endblock %}
