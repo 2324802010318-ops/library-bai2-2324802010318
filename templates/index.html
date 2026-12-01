@@ -1,0 +1,32 @@
+﻿{% extends "base.html" %}{% block content %}
+<p>Xin chao <b>{{ session.username }}</b> | <a href="{{ url_for('auth.logout') }}">Dang xuat</a></p>
+<form method="post" style="margin-bottom:15px">
+  <input name="title" placeholder="Ten dau sach..." required>
+  <input name="author" placeholder="Tac gia..." required>
+  <button type="submit">Them sach</button>
+</form>
+<table border="1" cellpadding="6" cellspacing="0" width="100%">
+  <tr><th>ID</th><th>Ten sach</th><th>Tac gia</th><th>Trang thai</th><th>Thao tac</th></tr>
+  {% for b in books %}
+  <tr>
+    <td>{{ b.id }}</td>
+    <form method="post" action="{{ url_for('books.edit', book_id=b.id) }}">
+      <td><input name="title" value="{{ b.title }}" style="width:95%"></td>
+      <td><input name="author" value="{{ b.author }}" style="width:95%"></td>
+      <td>
+        <select name="status">
+          <option value="Con trong kho" {% if b.status=='Con trong kho' %}selected{% endif %}>Con trong kho</option>
+          <option value="Dang muon" {% if b.status=='Dang muon' %}selected{% endif %}>Dang muon</option>
+        </select>
+      </td>
+      <td>
+        <button type="submit">Luu sua</button>
+    </form>
+    <form method="post" action="{{ url_for('books.delete', book_id=b.id) }}" style="display:inline">
+        <button type="submit" onclick="return confirm('Xoa dau sach nay?')">Xoa</button>
+    </form>
+      </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

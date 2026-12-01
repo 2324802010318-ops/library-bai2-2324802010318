@@ -1,0 +1,9 @@
+﻿{% extends "base.html" %}{% block content %}
+<h4>Dang nhap</h4>
+<form method="post">
+  <p><input name="username" placeholder="Ten dang nhap" required></p>
+  <p><input name="password" type="password" placeholder="Mat khau" required></p>
+  <button type="submit">Dang nhap</button>
+</form>
+<p><a href="{{ url_for('auth.register') }}">Chua co tai khoan? Dang ky</a></p>
+{% endblock %}
